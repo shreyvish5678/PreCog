@@ -1,0 +1,48 @@
+# macOS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+.venv-*/
+.hermes-venv/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# App runtime artifacts
+.replica_data/
+.replica_data*/
+.tmp-hermes*/
+
+# Test / temp output
+*.log
+tmp/
+temp/
+
+# Local downloaded or generated assets
+playwright-report/
+test-results/
+
+# Local source/reference data not for publishing
+chat_logs_condensed/
+persons/
+examples/
+extract_info.md
+third_party/

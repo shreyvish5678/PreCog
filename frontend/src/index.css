@@ -1,0 +1,111 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Sora:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 224 31% 8%;
+    --foreground: 36 24% 92%;
+    --card: 222 23% 12%;
+    --surface: 220 22% 16%;
+    --muted: 223 17% 18%;
+    --border: 223 17% 22%;
+    --primary: 21 100% 64%;
+    --accent: 153 100% 77%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-background text-foreground antialiased;
+    font-family: "Sora", sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(139, 255, 197, 0.08), transparent 26%),
+      radial-gradient(circle at top right, rgba(255, 122, 69, 0.09), transparent 28%),
+      radial-gradient(circle at bottom right, rgba(156, 199, 255, 0.08), transparent 34%),
+      hsl(var(--background));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Space Grotesk", sans-serif;
+    text-wrap: balance;
+  }
+
+  code,
+  .mono {
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  ::selection {
+    background: rgba(255, 122, 69, 0.38);
+    color: white;
+  }
+}
+
+@layer utilities {
+  .deck-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 84px 84px;
+  }
+
+  .deck-noise {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 0.6px, transparent 0.8px);
+    background-size: 18px 18px;
+    mix-blend-mode: soft-light;
+  }
+
+  .deck-vignette {
+    background: radial-gradient(circle at center, transparent 44%, rgba(3, 7, 18, 0.42) 100%);
+  }
+
+  .deck-panel {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04)),
+      rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 30px 90px -40px rgba(0, 0, 0, 0.82),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.26);
+}

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dossier-Native Replica Orchestrator</title>
+    <style>
+      :root {
+        --bg: #f4efe4;
+        --bg-2: #efe7d4;
+        --panel: rgba(255, 250, 240, 0.88);
+        --panel-strong: rgba(255, 252, 246, 0.96);
+        --ink: #1d2b24;
+        --muted: #52645c;
+        --accent: #0f766e;
+        --accent-2: #a4511e;
+        --good: #246b45;
+        --warn: #9a5b1d;
+        --bad: #8f2d2d;
+        --line: rgba(29, 43, 36, 0.12);
+        --shadow: 0 24px 60px rgba(49, 45, 28, 0.12);
+        --radius: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Avenir Next", "Segoe UI Variable", "Trebuchet MS", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 32%),
+          radial-gradient(circle at top right, rgba(164, 81, 30, 0.14), transparent 28%),
+          linear-gradient(180deg, var(--bg), var(--bg-2));
+      }
+
+      .shell {
+        width: min(1320px, calc(100vw - 32px));
+        margin: 24px auto 56px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+      }
+
+      .hero {
+        padding: 28px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .eyebrow {
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+        font-weight: 700;
+      }
+
+      h1 {
+        font-size: clamp(32px, 5vw, 56px);
+        line-height: 0.95;
+        max-width: 10ch;
+      }
+
+      .subhead {
+        max-width: 72ch;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) repeat(3, minmax(160px, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      textarea,
+      input,
+      select,
+      button {
+        font: inherit;
+      }
+
+      textarea,
+      input,
+      select {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(29, 43, 36, 0.16);
+        background: rgba(255, 255, 255, 0.72);
+        padding: 14px 16px;
+        color: var(--ink);
+      }
+
+      textarea {
+        min-height: 132px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 14px 20px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: transform 120ms ease, opacity 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--accent), #124f4a);
+        color: #fff7f0;
+      }
+
+      .secondary {
+        background: rgba(255, 255, 255, 0.8);
+        color: var(--ink);
+        border: 1px solid rgba(29, 43, 36, 0.12);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .stage {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.6);
+        border: 1px solid rgba(29, 43, 36, 0.08);
+      }
+
+      .stage strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .stage span {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 18px;
+      }
+
+      .panel {
+        padding: 22px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .panel-header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.1);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .ranking-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .ranking-table th,
+      .ranking-table td {
+        text-align: left;
+        padding: 12px 8px;
+        border-bottom: 1px solid rgba(29, 43, 36, 0.08);
+        vertical-align: top;
+        font-size: 14px;
+      }
+
+      .ranking-table th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .score {
+        font-family: "SFMono-Regular", "Menlo", "Monaco", monospace;
+        font-size: 13px;
+      }
+
+      .meter {
+        width: 100%;
+        height: 9px;
+        border-radius: 999px;
+        background: rgba(29, 43, 36, 0.08);
+        overflow: hidden;
+      }
+
+      .meter > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--accent), #f49e4c);
+      }
+
+      .cards {
+        display: grid;
+        gap: 14px;
+      }
+
+      .candidate-card,
+      .branch-card,
+      .playbook-card {
+        border-radius: 18px;
+        border: 1px solid rgba(29, 43, 36, 0.08);
+        background: var(--panel-strong);
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .candidate-meta,
+      .branch-meta,
+      .step-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tag {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(29, 43, 36, 0.06);
+      }
+
+      .tag.good {
+        background: rgba(36, 107, 69, 0.12);
+        color: var(--good);
+      }
+
+      .tag.warn {
+        background: rgba(154, 91, 29, 0.12);
+        color: var(--warn);
+      }
+
+      .tag.bad {
+        background: rgba(143, 45, 45, 0.12);
+        color: var(--bad);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      li {
+        margin: 0 0 8px;
+        line-height: 1.5;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+      }
+
+      .step {
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(29, 43, 36, 0.08);
+        display: grid;
+        gap: 10px;
+      }
+
+      .step h4 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .mono,
+      pre {
+        font-family: "SFMono-Regular", "Menlo", "Monaco", monospace;
+      }
+
+      pre {
+        margin: 0;
+        padding: 14px;
+        border-radius: 16px;
+        background: #18221c;
+        color: #e8f0e7;
+        overflow: auto;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      details {
+        border-radius: 14px;
+        background: rgba(29, 43, 36, 0.04);
+        padding: 10px 12px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .empty {
+        color: var(--muted);
+        border: 1px dashed rgba(29, 43, 36, 0.18);
+        border-radius: 18px;
+        padding: 20px;
+      }
+
+      @media (max-width: 980px) {
+        .toolbar,
+        .grid,
+        .pipeline,
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow">Replica Workflow</div>
+        <h1>Dossier-native orchestrator with live ranking, collaboration, and branch simulation</h1>
+        <p class="subhead">
+          This page runs the real `persons/` pipeline: ensure the agent stack, compile dossiers, rank every person for the prompt,
+          simulate multiple sandbox branches for the winner, and render the collaboration split plus execution playbook.
+        </p>
+
+        <div class="toolbar">
+          <label>
+            Task prompt
+            <textarea id="task">based on this who would u suggest this task too rank, how would you do collorbation if needed. (you dont need to use all 4 but if it works uc an use all 4)</textarea>
+          </label>
+          <label>
+            Root path
+            <input id="rootPath" value="persons" />
+          </label>
+          <label>
+            Relationship
+            <select id="relationship">
+              <option value="peer" selected>peer</option>
+              <option value="close_friend">close_friend</option>
+              <option value="mentor">mentor</option>
+              <option value="critic">critic</option>
+            </select>
+          </label>
+          <label>
+            Branches / steps
+            <input id="limits" value="5 / 5" />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="runBtn" class="primary">Run Full Workflow</button>
+          <button id="ensureBtn" class="secondary">Ensure Agent Stack</button>
+        </div>
+
+        <div class="pipeline" id="pipeline">
+          <div class="stage"><strong>1. Ensure backends</strong><span>Claude, Hermes, and Python fallback status.</span></div>
+          <div class="stage"><strong>2. Compile dossiers</strong><span>Build first-person replica packages and bootstrap files.</span></div>
+          <div class="stage"><strong>3. Rank candidates</strong><span>Score everyone for fit, failure mode, and confidence.</span></div>
+          <div class="stage"><strong>4. Orchestrate</strong><span>Branch the winner, compare outcomes, and emit a playbook.</span></div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Workflow Status</h2>
+              <p>Live API calls and a compact raw artifact trail.</p>
+            </div>
+            <span class="pill" id="statusPill">Idle</span>
+          </div>
+          <div id="statusLog" class="cards">
+            <div class="empty">Run the workflow to capture compile, ranking, orchestration, and branch artifacts.</div>
+          </div>
+          <details>
+            <summary>Raw response cache</summary>
+            <pre id="rawCache">{}</pre>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Topline Outcome</h2>
+              <p>Winner, lead strategy, playbook summary, and fallback notes.</p>
+            </div>
+          </div>
+          <div id="headline" class="empty">No orchestration report yet.</div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Ranking</h2>
+              <p>Full fit table with dimensions and rationale.</p>
+            </div>
+          </div>
+          <div id="rankingWrap" class="empty">Ranking will appear here.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Collaboration Plan</h2>
+              <p>Recommended owner, support roles, and handoff boundaries.</p>
+            </div>
+          </div>
+          <div id="collaborationWrap" class="empty">Collaboration recommendations will appear here.</div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Candidate Analysis</h2>
+              <p>Deep personal fit summaries distilled from the dossiers.</p>
+            </div>
+          </div>
+          <div id="candidateWrap" class="cards">
+            <div class="empty">Candidate analyses will appear here after orchestration.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Execution Playbook</h2>
+              <p>Ordered plan, checkpoints, risks, and fallbacks from the winning branch.</p>
+            </div>
+          </div>
+          <div id="playbookWrap" class="empty">The winning playbook will appear here.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Branch Explorer</h2>
+            <p>Each branch keeps isolated snapshots, backend notes, state deltas, and personality-aware annotations.</p>
+          </div>
+        </div>
+        <div id="branchesWrap" class="cards">
+          <div class="empty">Branch results will appear here after orchestration.</div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const els = {
+        task: document.getElementById("task"),
+        rootPath: document.getElementById("rootPath"),
+        relationship: document.getElementById("relationship"),
+        limits: document.getElementById("limits"),
+        runBtn: document.getElementById("runBtn"),
+        ensureBtn: document.getElementById("ensureBtn"),
+        statusPill: document.getElementById("statusPill"),
+        statusLog: document.getElementById("statusLog"),
+        rawCache: document.getElementById("rawCache"),
+        headline: document.getElementById("headline"),
+        rankingWrap: document.getElementById("rankingWrap"),
+        collaborationWrap: document.getElementById("collaborationWrap"),
+        candidateWrap: document.getElementById("candidateWrap"),
+        playbookWrap: document.getElementById("playbookWrap"),
+        branchesWrap: document.getElementById("branchesWrap"),
+      };
+
+      const rawCache = {};
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function json(value) {
+        return JSON.stringify(value, null, 2);
+      }
+
+      function renderList(items) {
+        if (!items || !items.length) {
+          return `<div class="muted">None</div>`;
+        }
+        return `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+      }
+
+      function meter(value) {
+        const pct = Math.max(0, Math.min(100, Math.round((value || 0) * 100)));
+        return `<div class="meter"><span style="width:${pct}%"></span></div><div class="score">${pct}%</div>`;
+      }
+
+      function logStage(title, body, tone = "neutral") {
+        const toneClass = tone === "good" ? "good" : tone === "bad" ? "bad" : tone === "warn" ? "warn" : "";
+        const card = document.createElement("div");
+        card.className = "candidate-card";
+        card.innerHTML = `
+          <div class="candidate-meta">
+            <span class="tag ${toneClass}">${escapeHtml(title)}</span>
+          </div>
+          <div class="muted">${escapeHtml(body)}</div>
+        `;
+        els.statusLog.prepend(card);
+      }
+
+      function setBusy(isBusy, label) {
+        els.runBtn.disabled = isBusy;
+        els.ensureBtn.disabled = isBusy;
+        els.statusPill.textContent = label;
+      }
+
+      function parseLimits() {
+        const parts = els.limits.value.split("/").map((part) => Number.parseInt(part.trim(), 10));
+        return {
+          max_branches: Number.isFinite(parts[0]) ? parts[0] : 5,
+          max_steps: Number.isFinite(parts[1]) ? parts[1] : 5,
+        };
+      }
+
+      async function api(path, options = {}) {
+        const response = await fetch(path, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error(`${response.status} ${response.statusText}: ${message}`);
+        }
+        return response.json();
+      }
+
+      function renderBackends(backends) {
+        return (backends || [])
+          .map((backend) => {
+            const notes = (backend.notes || []).join(" ");
+            const tone = backend.available ? "good" : "warn";
+            return `
+              <div class="candidate-card">
+                <div class="candidate-meta">
+                  <span class="tag ${tone}">${escapeHtml(backend.backend)}</span>
+                  <span class="tag">${backend.available ? "available" : "unavailable"}</span>
+                  <span class="tag">${backend.used_in_run ? "used" : backend.attempted_in_run ? "attempted" : "idle"}</span>
+                </div>
+                <div class="muted">${escapeHtml(notes || "No notes")}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderRanking(ranking) {
+        if (!ranking || !ranking.rankings || !ranking.rankings.length) {
+          els.rankingWrap.innerHTML = `<div class="empty">No ranking data returned.</div>`;
+          return;
+        }
+        const rows = ranking.rankings
+          .map((item, index) => `
+            <tr>
+              <td><strong>${index + 1}. ${escapeHtml(item.display_name)}</strong><div class="muted">${escapeHtml(item.person_id)}</div></td>
+              <td>${meter(item.total_score)}</td>
+              <td>${meter(item.technical_fit)}</td>
+              <td>${meter(item.communication_outreach_fit)}</td>
+              <td>${meter(item.collaboration_fit)}</td>
+              <td><div class="muted">${escapeHtml(item.rationale)}</div><div class="muted"><strong>Failure mode:</strong> ${escapeHtml(item.likely_failure_mode)}</div></td>
+            </tr>
+          `)
+          .join("");
+        els.rankingWrap.innerHTML = `
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Total</th>
+                <th>Technical</th>
+                <th>Outreach</th>
+                <th>Collab</th>
+                <th>Rationale</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      function renderHeadline(report) {
+        const lead = report.ranking?.find((item) => item.person_id === report.selected_person_id);
+        const backends = report.available_backends?.join(", ") || "none";
+        const fallbacks = report.backend_fallback_notes?.length
+          ? `<div>${renderList(report.backend_fallback_notes)}</div>`
+          : `<div class="muted">No backend fallbacks during this run.</div>`;
+        els.headline.innerHTML = `
+          <div class="candidate-card">
+            <div class="candidate-meta">
+              <span class="tag good">${escapeHtml(report.selected_person_id)}</span>
+              <span class="tag">${escapeHtml(report.selected_strategy)}</span>
+              <span class="tag">backends: ${escapeHtml(backends)}</span>
+            </div>
+            <h3>${escapeHtml(lead?.display_name || report.selected_person_id)} wins this run</h3>
+            <div class="muted">${escapeHtml(report.execution_playbook?.summary || "")}</div>
+            <div class="two-col">
+              <div>
+                <strong>Backend status</strong>
+                <div class="cards">${renderBackends(report.backend_statuses)}</div>
+              </div>
+              <div>
+                <strong>Fallback notes</strong>
+                ${fallbacks}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCandidateAnalyses(report) {
+        if (!report.candidate_analyses?.length) {
+          els.candidateWrap.innerHTML = `<div class="empty">No candidate analysis returned.</div>`;
+          return;
+        }
+        els.candidateWrap.innerHTML = report.candidate_analyses
+          .map((candidate) => `
+            <div class="candidate-card">
+              <div class="candidate-meta">
+                <span class="tag good">${escapeHtml(candidate.display_name)}</span>
+                <span class="tag">${escapeHtml(candidate.recommended_role)}</span>
+              </div>
+              <div>${escapeHtml(candidate.fit_summary)}</div>
+              <div class="two-col">
+                <div>
+                  <strong>Strengths</strong>
+                  ${renderList(candidate.strengths)}
+                </div>
+                <div>
+                  <strong>Watchouts</strong>
+                  ${renderList(candidate.watchouts)}
+                </div>
+              </div>
+              <div class="two-col">
+                <div><strong>Collaboration style</strong><div class="muted">${escapeHtml(candidate.collaboration_style)}</div></div>
+                <div><strong>Best use case</strong><div class="muted">${escapeHtml(candidate.best_use_case)}</div></div>
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+
+      function renderCollaboration(report) {
+        if (!report.collaboration_plan?.length) {
+          els.collaborationWrap.innerHTML = `<div class="empty">No collaboration plan returned.</div>`;
+          return;
+        }
+        els.collaborationWrap.innerHTML = report.collaboration_plan
+          .map((item) => `
+            <div class="candidate-card">
+              <div class="candidate-meta">
+                <span class="tag good">${escapeHtml(item.display_name)}</span>
+                <span class="tag">${escapeHtml(item.role)}</span>
+              </div>
+              <div><strong>Why</strong><div class="muted">${escapeHtml(item.why)}</div></div>
+              <div><strong>Handoff</strong><div class="muted">${escapeHtml(item.handoff)}</div></div>
+              <div><strong>Coordination risk</strong><div class="muted">${escapeHtml(item.coordination_risk)}</div></div>
+            </div>
+          `)
+          .join("");
+      }
+
+      function renderPlaybook(report) {
+        const playbook = report.execution_playbook;
+        if (!playbook) {
+          els.playbookWrap.innerHTML = `<div class="empty">No playbook returned.</div>`;
+          return;
+        }
+        els.playbookWrap.innerHTML = `
+          <div class="playbook-card">
+            <div class="candidate-meta">
+              <span class="tag good">${escapeHtml(playbook.person_id)}</span>
+              <span class="tag">${escapeHtml(playbook.strategy_name)}</span>
+            </div>
+            <div class="muted">${escapeHtml(playbook.summary)}</div>
+            <div class="two-col">
+              <div>
+                <strong>Ordered steps</strong>
+                ${renderList(playbook.ordered_steps)}
+              </div>
+              <div>
+                <strong>Checkpoints</strong>
+                ${renderList(playbook.checkpoints)}
+              </div>
+            </div>
+            <div class="two-col">
+              <div>
+                <strong>Risks</strong>
+                ${renderList(playbook.risks)}
+              </div>
+              <div>
+                <strong>Fallback moves</strong>
+                ${renderList(playbook.fallback_moves)}
+              </div>
+            </div>
+            <div>
+              <strong>Expected deliverables</strong>
+              ${renderList(playbook.expected_deliverables)}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBranches(report) {
+        if (!report.branch_results?.length) {
+          els.branchesWrap.innerHTML = `<div class="empty">No branch results returned.</div>`;
+          return;
+        }
+        els.branchesWrap.innerHTML = report.branch_results
+          .map((branch) => {
+            const steps = (branch.steps || [])
+              .map((step) => `
+                <div class="step">
+                  <div class="step-meta">
+                    <span class="tag good">step ${escapeHtml(step.step_index)}</span>
+                    <span class="tag">${escapeHtml(step.attempted_action.action_family)}</span>
+                    <span class="tag">${escapeHtml(step.execution_backend)}</span>
+                    <span class="tag ${step.environment_response.status === "success" ? "good" : step.environment_response.status === "partial" ? "warn" : "bad"}">${escapeHtml(step.environment_response.status)}</span>
+                  </div>
+                  <h4>${escapeHtml(step.attempted_action.objective)}</h4>
+                  <div class="muted">${escapeHtml(step.attempted_action.rationale)}</div>
+                  <div class="two-col">
+                    <div>
+                      <strong>Environment response</strong>
+                      <div class="muted">${escapeHtml(step.environment_response.explanation)}</div>
+                    </div>
+                    <div>
+                      <strong>Snapshot</strong>
+                      <div class="mono muted">${escapeHtml(step.workspace_snapshot_ref || "")}</div>
+                    </div>
+                  </div>
+                  <div class="two-col">
+                    <div>
+                      <strong>Artifact delta</strong>
+                      ${renderList(step.artifact_delta)}
+                    </div>
+                    <div>
+                      <strong>State delta</strong>
+                      <pre>${escapeHtml(json(step.state_delta || {}))}</pre>
+                    </div>
+                  </div>
+                  <div class="two-col">
+                    <div>
+                      <strong>Backend notes</strong>
+                      ${renderList(step.backend_notes)}
+                    </div>
+                    <div>
+                      <strong>Branch notes</strong>
+                      ${renderList(step.branch_notes)}
+                    </div>
+                  </div>
+                </div>
+              `)
+              .join("");
+            return `
+              <div class="branch-card">
+                <div class="branch-meta">
+                  <span class="tag good">${escapeHtml(branch.strategy_name)}</span>
+                  <span class="tag">score ${escapeHtml(Number(branch.score || 0).toFixed(3))}</span>
+                  <span class="tag">completion ${escapeHtml(Math.round((branch.final_state?.completion_likelihood || 0) * 100))}%</span>
+                  <span class="tag">backend trace ${escapeHtml((branch.backend_trace || []).join(" -> "))}</span>
+                </div>
+                <div>${escapeHtml(branch.summary)}</div>
+                <div class="two-col">
+                  <div>
+                    <strong>Final state</strong>
+                    <pre>${escapeHtml(json(branch.final_state || {}))}</pre>
+                  </div>
+                  <div>
+                    <strong>Hidden state</strong>
+                    <pre>${escapeHtml(json(branch.final_hidden_state || {}))}</pre>
+                  </div>
+                </div>
+                <div class="steps">${steps}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function updateRawCache() {
+        els.rawCache.textContent = json(rawCache);
+      }
+
+      async function ensureBackends() {
+        setBusy(true, "Ensuring backends");
+        try {
+          const result = await api("/backends/ensure", { method: "POST" });
+          rawCache.backends = result;
+          updateRawCache();
+          els.statusLog.innerHTML = "";
+          logStage("Agent stack", `Detected ${result.length} backends and refreshed their status.`, "good");
+          return result;
+        } finally {
+          setBusy(false, "Ready");
+        }
+      }
+
+      async function runWorkflow() {
+        setBusy(true, "Running workflow");
+        els.statusLog.innerHTML = "";
+        try {
+          const task = els.task.value.trim();
+          const root_path = els.rootPath.value.trim() || "persons";
+          const relationship = els.relationship.value;
+          const { max_branches, max_steps } = parseLimits();
+
+          const backends = await api("/backends/ensure", { method: "POST" });
+          rawCache.backends = backends;
+          logStage("1. Agent stack", `Backends checked: ${backends.map((item) => item.backend).join(", ")}`, "good");
+
+          const compiled = await api("/dossiers/compile", {
+            method: "POST",
+            body: JSON.stringify({ root_path }),
+          });
+          rawCache.compiled = compiled;
+          logStage("2. Compile", `Compiled ${compiled.compiled_person_ids.length} dossiers from ${root_path}.`, "good");
+
+          const ranking = await api("/tasks/rank", {
+            method: "POST",
+            body: JSON.stringify({ task, root_path, relationship }),
+          });
+          rawCache.ranking = ranking;
+          logStage("3. Rank", `Top candidate: ${ranking.selected_person_id || "none"}.`, "good");
+
+          const report = await api("/orchestrations", {
+            method: "POST",
+            body: JSON.stringify({ task, root_path, relationship, max_branches, max_steps }),
+          });
+          rawCache.orchestration = report;
+          updateRawCache();
+          logStage("4. Orchestrate", `Selected ${report.selected_person_id} via ${report.selected_strategy}.`, "good");
+
+          renderRanking(ranking);
+          renderHeadline(report);
+          renderCandidateAnalyses(report);
+          renderCollaboration(report);
+          renderPlaybook(report);
+          renderBranches(report);
+          setBusy(false, "Workflow complete");
+        } catch (error) {
+          updateRawCache();
+          logStage("Workflow error", error.message || String(error), "bad");
+          setBusy(false, "Error");
+        }
+      }
+
+      els.ensureBtn.addEventListener("click", ensureBackends);
+      els.runBtn.addEventListener("click", runWorkflow);
+      updateRawCache();
+    </script>
+  </body>
+</html>
