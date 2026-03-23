@@ -51,7 +51,7 @@ That command:
 1. loads your local env
 2. installs Python dependencies into `.venv`
 3. builds the frontend
-4. starts a local RocketRide server on `5565`
+4. starts a local RocketRide server on `5565` or reuses one already running on that port
 5. starts the FastAPI app on `8000`
 
 Then open:

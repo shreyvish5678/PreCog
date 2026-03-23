@@ -100,6 +100,11 @@ start_rocketride() {
   local pid_file="$ROOT_DIR/tmp/rocketride.pid"
   local log_file="$ROOT_DIR/tmp/rocketride.log"
 
+  if lsof -nP -iTCP:"$ROCKETRIDE_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "RocketRide already available on $ROCKETRIDE_URI"
+    return
+  fi
+
   if [[ -f "$pid_file" ]] && kill -0 "$(cat "$pid_file")" >/dev/null 2>&1; then
     echo "RocketRide already running on PID $(cat "$pid_file")"
     return
