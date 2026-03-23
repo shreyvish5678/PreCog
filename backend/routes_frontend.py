@@ -49,4 +49,11 @@ def create_frontend_router() -> APIRouter:
             return FileResponse(asset_file)
         return serve_index()
 
+    @router.get("/favicon.svg")
+    def favicon() -> FileResponse:
+        icon_file = frontend_dist_dir() / "favicon.svg"
+        if icon_file.exists():
+            return FileResponse(icon_file)
+        return serve_index()
+
     return router

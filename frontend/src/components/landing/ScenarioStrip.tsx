@@ -4,9 +4,10 @@ import { Link } from "react-router-dom";
 import { Panel } from "@/components/ui/Panel";
 
 const flow = [
-  "Compile `persons/` into agents",
-  "Rank everyone for the task",
-  "Branch the winner into multiple futures",
+  "Compile dossiers or chat-derived context into replicas",
+  "Rank who should lead the task",
+  "Map collaboration roles and handoffs",
+  "Branch the best candidate into multiple futures",
   "Reverse the winning branch into a playbook",
 ];
 
@@ -21,11 +22,11 @@ export function ScenarioStrip() {
               Full workflow
             </div>
             <h2 className="text-3xl font-semibold text-white md:text-4xl">
-              The UI is designed to answer one uncomfortable question: who should actually do this?
+              The product is designed to answer one uncomfortable question: who should actually do this?
             </h2>
             <p className="max-w-xl text-sm leading-7 text-white/64">
-              Not just who looks strongest in the abstract, but who fits the deadline, where the handoffs break, and what the
-              best survivable plan looks like after branch search.
+              Not just who looks strongest in the abstract, but who fits the deadline, where the handoffs break, and
+              what the best survivable execution path looks like after branch search.
             </p>
             <Link
               to="/demo"

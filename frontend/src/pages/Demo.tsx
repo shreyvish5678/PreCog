@@ -1,99 +1,159 @@
-import { useDeferredValue, useState } from "react";
-import { motion } from "framer-motion";
-
-import { Navbar } from "@/components/Navbar";
-import { BranchExplorer } from "@/components/demo/BranchExplorer";
-import { CandidateAnalysisGrid } from "@/components/demo/CandidateAnalysisGrid";
-import { CollaborationPlanPanel } from "@/components/demo/CollaborationPlanPanel";
-import { OutcomeHero } from "@/components/demo/OutcomeHero";
-import { PlaybookPanel } from "@/components/demo/PlaybookPanel";
-import { RankingTable } from "@/components/demo/RankingTable";
-import { RawArtifactsPanel } from "@/components/demo/RawArtifactsPanel";
-import { StatusRail } from "@/components/demo/StatusRail";
-import { WorkflowControls } from "@/components/demo/WorkflowControls";
-import { teamRankingPrompt, ultraDeepPrompt, websocketSprintPrompt } from "@/data/presets";
+import Navbar from "@/components/Navbar";
+import { AnalysisStep } from "@/components/demo/steps/AnalysisStep";
+import { BranchesStep } from "@/components/demo/steps/BranchesStep";
+import { CompileStep } from "@/components/demo/steps/CompileStep";
+import { RankingStep } from "@/components/demo/steps/RankingStep";
+import { ResultStep } from "@/components/demo/steps/ResultStep";
+import { WorkflowInputStep } from "@/components/demo/steps/WorkflowInputStep";
+import { workflowPresets } from "@/data/presets";
 import { useWorkflow } from "@/hooks/useWorkflow";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
 
-const presets = [
-  { label: "Team ranking", value: teamRankingPrompt },
-  { label: "Websocket sprint", value: websocketSprintPrompt },
-  { label: "Ultra deep", value: ultraDeepPrompt },
+type DemoStep = "input" | "compile" | "rank" | "analysis" | "branches" | "result";
+
+const stepLabels: Array<{ id: DemoStep; label: string }> = [
+  { id: "input", label: "Input" },
+  { id: "compile", label: "Compile" },
+  { id: "rank", label: "Rank" },
+  { id: "analysis", label: "Analysis" },
+  { id: "branches", label: "Branches" },
+  { id: "result", label: "Result" },
 ];
+
+const defaultPreset = workflowPresets[0];
 
 export default function DemoPage() {
   const workflow = useWorkflow();
-  const [task, setTask] = useState(teamRankingPrompt);
+  const [step, setStep] = useState<DemoStep>("input");
+  const [task, setTask] = useState(defaultPreset.value);
   const [rootPath, setRootPath] = useState("persons");
   const [relationship, setRelationship] = useState("peer");
-  const [maxBranches, setMaxBranches] = useState(3);
-  const [maxSteps, setMaxSteps] = useState(3);
-  const deferredOrchestration = useDeferredValue(workflow.orchestration);
+  const [maxBranches, setMaxBranches] = useState(defaultPreset.maxBranches);
+  const [maxSteps, setMaxSteps] = useState(defaultPreset.maxSteps);
+
+  useEffect(() => {
+    if (workflow.compiled && step === "input") {
+      setStep("compile");
+    }
+  }, [workflow.compiled, step]);
+
+  const unlockedSteps = new Set<DemoStep>(["input"]);
+  if (workflow.compiled) {
+    unlockedSteps.add("compile");
+  }
+  if (workflow.ranking) {
+    unlockedSteps.add("rank");
+  }
+  if (workflow.orchestration?.candidate_analyses?.length || workflow.orchestration?.collaboration_plan?.length) {
+    unlockedSteps.add("analysis");
+  }
+  if (workflow.orchestration?.branch_results?.length) {
+    unlockedSteps.add("branches");
+  }
+  if (workflow.orchestration?.execution_playbook) {
+    unlockedSteps.add("result");
+  }
+
+  const currentIndex = stepLabels.findIndex((item) => item.id === step);
+
+  function runWorkflow() {
+    void workflow.runWorkflow({ task, rootPath, relationship, maxBranches, maxSteps });
+  }
+
+  function restartWorkflow() {
+    setStep("input");
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background">
       <Navbar />
-      <main className="relative overflow-hidden px-5 pb-20 pt-10 md:px-8">
-        <div className="pointer-events-none absolute inset-0 deck-grid opacity-25" />
-        <div className="pointer-events-none absolute inset-0 deck-noise opacity-30" />
-        <div className="pointer-events-none absolute inset-0 deck-vignette" />
-
-        <div className="relative z-10 mx-auto max-w-7xl space-y-8">
-          <motion.section
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-4"
-          >
-            <div className="space-y-3">
-              <div className="text-[11px] uppercase tracking-[0.24em] text-white/45">Live orchestrator</div>
-              <h1 className="max-w-5xl text-4xl font-semibold text-white md:text-6xl">
-                Real dossier ranking, real Hermes-backed planning, and a branch explorer that shows the whole execution story.
-              </h1>
-              <p className="max-w-3xl text-sm leading-7 text-white/62 md:text-base">
-                This page talks to the FastAPI backend, compiles `persons/`, ranks candidates for the prompt, asks Hermes on Codex
-                for planning steps, and renders the winning collaboration + playbook path.
-              </p>
-            </div>
-
-            <div className="deck-panel rounded-[32px] p-6 md:p-7">
-              <WorkflowControls
-                task={task}
-                rootPath={rootPath}
-                relationship={relationship}
-                maxBranches={maxBranches}
-                maxSteps={maxSteps}
-                isRunning={workflow.isRunning}
-                onTaskChange={setTask}
-                onRootPathChange={setRootPath}
-                onRelationshipChange={setRelationship}
-                onMaxBranchesChange={setMaxBranches}
-                onMaxStepsChange={setMaxSteps}
-                onRun={() => workflow.runWorkflow({ task, rootPath, relationship, maxBranches, maxSteps })}
-                onEnsure={workflow.ensureBackends}
-                presets={presets}
-              />
-            </div>
-          </motion.section>
-
-          <div className="grid gap-6 xl:grid-cols-[0.36fr_0.64fr]">
-            <StatusRail isRunning={workflow.isRunning} timeline={workflow.timeline} backends={workflow.backends} error={workflow.error} />
-            <OutcomeHero report={deferredOrchestration} />
+      <div className="pt-14">
+        <div className="border-b border-border bg-card/50">
+          <div className="mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto px-6 py-4">
+            {stepLabels.map((item, index) => (
+              <div key={item.id} className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => unlockedSteps.has(item.id) && setStep(item.id)}
+                  className={`rounded px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-all duration-200 ${
+                    item.id === step
+                      ? "border border-primary/30 bg-primary/10 text-primary"
+                      : unlockedSteps.has(item.id)
+                        ? "cursor-pointer text-text-dim hover:text-primary"
+                        : "cursor-default text-text-dim/40"
+                  }`}
+                >
+                  {item.label}
+                </button>
+                {index < stepLabels.length - 1 && (
+                  <div className={`h-px w-6 ${index < currentIndex ? "bg-primary/40" : "bg-border"}`} />
+                )}
+              </div>
+            ))}
           </div>
-
-          <div className="grid gap-6 xl:grid-cols-[0.58fr_0.42fr]">
-            <RankingTable ranking={workflow.ranking} />
-            <CollaborationPlanPanel items={deferredOrchestration?.collaboration_plan ?? []} />
-          </div>
-
-          <div className="grid gap-6 xl:grid-cols-[0.6fr_0.4fr]">
-            <CandidateAnalysisGrid items={deferredOrchestration?.candidate_analyses ?? []} />
-            <PlaybookPanel playbook={deferredOrchestration?.execution_playbook ?? null} />
-          </div>
-
-          <BranchExplorer items={deferredOrchestration?.branch_results ?? []} />
-          <RawArtifactsPanel payload={workflow.rawCache} />
         </div>
-      </main>
+
+        <main className="px-6 py-12">
+          <div className="mx-auto max-w-7xl">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 16, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {step === "input" && (
+                  <WorkflowInputStep
+                    task={task}
+                    rootPath={rootPath}
+                    relationship={relationship}
+                    maxBranches={maxBranches}
+                    maxSteps={maxSteps}
+                    isRunning={workflow.isRunning}
+                    onTaskChange={setTask}
+                    onRootPathChange={setRootPath}
+                    onRelationshipChange={setRelationship}
+                    onMaxBranchesChange={setMaxBranches}
+                    onMaxStepsChange={setMaxSteps}
+                    onRun={runWorkflow}
+                    onEnsure={workflow.ensureBackends}
+                    presets={workflowPresets}
+                  />
+                )}
+
+                {step === "compile" && (
+                  <CompileStep
+                    isRunning={workflow.isRunning}
+                    timeline={workflow.timeline}
+                    backends={workflow.backends}
+                    compiled={workflow.compiled}
+                    error={workflow.error}
+                    onNext={() => setStep("rank")}
+                  />
+                )}
+
+                {step === "rank" && <RankingStep ranking={workflow.ranking} onNext={() => setStep("analysis")} />}
+
+                {step === "analysis" && (
+                  <AnalysisStep
+                    analyses={workflow.orchestration?.candidate_analyses ?? []}
+                    collaborationPlan={workflow.orchestration?.collaboration_plan ?? []}
+                    onNext={() => setStep("branches")}
+                  />
+                )}
+
+                {step === "branches" && <BranchesStep report={workflow.orchestration} onNext={() => setStep("result")} />}
+
+                {step === "result" && (
+                  <ResultStep report={workflow.orchestration} payload={workflow.rawCache} onRestart={restartWorkflow} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

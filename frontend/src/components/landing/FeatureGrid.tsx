@@ -5,23 +5,23 @@ import { Panel } from "@/components/ui/Panel";
 const features = [
   {
     icon: BrainCircuit,
-    title: "First-person dossier compiler",
-    body: "Each `persons/<name>` directory becomes a first-person agent package with memory, current state, bootstrap files, and hidden drivers.",
+    title: "Dossier and corpus compilers",
+    body: "Local `persons/` folders become first-person agent packages. Chat logs can also be compiled through the corpus path, with optional RocketRide enrichment for people-context extraction.",
   },
   {
     icon: Gauge,
-    title: "Explicit task-fit ranking",
-    body: "The selector scores technical fit, urgency, outreach, ambiguity tolerance, stamina, collaboration, and pressure failure risk.",
+    title: "Explicit fit ranking",
+    body: "The selector scores technical fit, urgency, outreach, ambiguity tolerance, persistence, collaboration, and pressure failure risk before deep simulation starts.",
   },
   {
     icon: Network,
-    title: "Hermes-backed branch planning",
-    body: "The orchestration loop asks Hermes on Codex for deeper action proposals while keeping final state and scoring owned by Python.",
+    title: "Hermes + Gemini runtime stack",
+    body: "Gemini powers backend reasoning and reflection, while Hermes on Codex contributes agentic planning proposals for the branch search loop.",
   },
   {
     icon: ShieldAlert,
-    title: "Failure-aware execution",
-    body: "Every branch compares progress, burnout, confidence stability, relationship strain, and plan survivability before recommending a path.",
+    title: "Failure-aware branch search",
+    body: "Each sandbox branch tracks progress, quality, burnout drift, confidence, relationship risk, and survivability before recommending a final path.",
   },
 ];
 

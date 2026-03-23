@@ -6,14 +6,32 @@
 
 @layer base {
   :root {
-    --background: 224 31% 8%;
-    --foreground: 36 24% 92%;
-    --card: 222 23% 12%;
-    --surface: 220 22% 16%;
-    --muted: 223 17% 18%;
-    --border: 223 17% 22%;
+    --background: 223 31% 8%;
+    --foreground: 38 28% 92%;
+
+    --card: 223 24% 12%;
+    --card-foreground: 38 28% 92%;
+
     --primary: 21 100% 64%;
+    --primary-foreground: 223 31% 8%;
+
+    --secondary: 223 18% 18%;
+    --secondary-foreground: 38 16% 80%;
+
+    --muted: 223 18% 14%;
+    --muted-foreground: 31 11% 64%;
+
     --accent: 153 100% 77%;
+    --accent-foreground: 223 31% 8%;
+
+    --destructive: 348 86% 61%;
+    --border: 223 17% 18%;
+    --surface: 220 22% 16%;
+
+    --glow: 21 100% 64%;
+    --surface-elevated: 223 22% 13%;
+    --text-bright: 36 28% 94%;
+    --text-dim: 30 11% 62%;
   }
 
   * {
@@ -42,11 +60,20 @@
   h6 {
     font-family: "Space Grotesk", sans-serif;
     text-wrap: balance;
+    @apply text-text-bright tracking-tight;
   }
 
   code,
   .mono {
     font-family: "IBM Plex Mono", monospace;
+  }
+
+  .font-display {
+    font-family: "Space Grotesk", sans-serif;
+  }
+
+  .font-serif {
+    font-family: "Instrument Serif", serif;
   }
 
   ::selection {
@@ -84,12 +111,53 @@
     backdrop-filter: blur(18px);
   }
 
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  .scan-lines {
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 11px,
+      rgba(255, 122, 69, 0.035) 12px,
+      transparent 22px
+    );
+  }
+
+  .glow-border {
+    box-shadow:
+      0 0 0 1px rgba(255, 122, 69, 0.14),
+      0 0 40px -18px rgba(255, 122, 69, 0.65);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 32px rgba(255, 122, 69, 0.45);
+  }
+
+  .signal-trace {
+    background-size: 180% 100%;
+    animation: signal-travel 5.6s linear infinite;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
 
   .text-pretty {
     text-wrap: pretty;
+  }
+}
+
+@keyframes signal-travel {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -40% 0;
   }
 }
 

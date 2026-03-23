@@ -1,49 +1,49 @@
-import { BrainCircuit, Compass, Orbit } from "lucide-react";
-import { Link, NavLink } from "react-router-dom";
-
-import { Badge } from "@/components/ui/Badge";
-import { cn } from "@/lib/cn";
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-    isActive ? "bg-white/10 text-white" : "text-white/60 hover:text-white",
-  );
+import { motion } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export function Navbar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isDemo = location.pathname === "/demo";
+
   return (
-    <header className="sticky top-0 z-50 border-b border-white/8 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 md:px-8">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff7a45] via-[#9cc7ff] to-[#8bffc5] text-slate-950 shadow-panel">
-            <BrainCircuit className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold uppercase tracking-[0.24em] text-white/55">PreCog</div>
-            <div className="font-serif text-xl text-white">Replica Orchestrator</div>
-          </div>
-        </Link>
+    <motion.nav
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed left-0 right-0 top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md"
+    >
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+        <button onClick={() => navigate("/")} className="flex items-center gap-2 transition-opacity hover:opacity-80">
+          <div className="h-2 w-2 rounded-full bg-primary animate-pulse-dim" />
+          <span className="font-mono text-sm font-semibold uppercase tracking-widest text-text-bright">PreCog</span>
+        </button>
 
-        <nav className="hidden items-center gap-2 md:flex">
-          <NavLink to="/" className={navLinkClass}>
-            Overview
-          </NavLink>
-          <NavLink to="/demo" className={navLinkClass}>
-            Demo
-          </NavLink>
-        </nav>
+        <div className="flex items-center gap-6">
+          {!isDemo && (
+            <div className="hidden items-center gap-8 md:flex">
+              <a href="#system" className="font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors duration-200 hover:text-primary">
+                System
+              </a>
+              <a href="#pipeline" className="font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors duration-200 hover:text-primary">
+                Pipeline
+              </a>
+              <a href="#simulation" className="font-mono text-xs uppercase tracking-wider text-muted-foreground transition-colors duration-200 hover:text-primary">
+                Simulation
+              </a>
+            </div>
+          )}
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Badge>
-            <Compass className="mr-2 h-3.5 w-3.5" />
-            dossier-native
-          </Badge>
-          <Badge tone="good">
-            <Orbit className="mr-2 h-3.5 w-3.5" />
-            Hermes on Codex
-          </Badge>
+          <button
+            onClick={() => navigate(isDemo ? "/" : "/demo")}
+            className="rounded font-mono text-xs bg-primary px-4 py-1.5 text-primary-foreground transition-opacity duration-200 hover:opacity-90"
+          >
+            {isDemo ? "Back to Home" : "Try Demo"}
+          </button>
         </div>
       </div>
-    </header>
+    </motion.nav>
   );
 }
+
+export default Navbar;

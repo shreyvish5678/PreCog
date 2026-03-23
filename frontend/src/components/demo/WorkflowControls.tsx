@@ -1,6 +1,7 @@
 import { WandSparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
+import type { WorkflowPreset } from "@/data/presets";
 import { cn } from "@/lib/cn";
 
 type WorkflowControlsProps = {
@@ -17,7 +18,7 @@ type WorkflowControlsProps = {
   onMaxStepsChange: (value: number) => void;
   onRun: () => void;
   onEnsure: () => void;
-  presets: Array<{ label: string; value: string }>;
+  presets: WorkflowPreset[];
 };
 
 export function WorkflowControls({
@@ -43,7 +44,11 @@ export function WorkflowControls({
           <button
             key={preset.label}
             type="button"
-            onClick={() => onTaskChange(preset.value)}
+            onClick={() => {
+              onTaskChange(preset.value);
+              onMaxBranchesChange(preset.maxBranches);
+              onMaxStepsChange(preset.maxSteps);
+            }}
             className={cn(
               "rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-colors",
               task === preset.value
@@ -54,6 +59,19 @@ export function WorkflowControls({
             {preset.label}
           </button>
         ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-white/42">
+        <span>Selected depth</span>
+        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/62">
+          {maxBranches} branch{maxBranches === 1 ? "" : "es"}
+        </span>
+        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/62">
+          {maxSteps} step{maxSteps === 1 ? "" : "s"}
+        </span>
+        <span className="text-white/38">
+          {presets.find((preset) => preset.value === task)?.note ?? "Custom live workflow profile."}
+        </span>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_0.7fr]">

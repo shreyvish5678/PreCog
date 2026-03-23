@@ -1,16 +1,12 @@
-import { motion } from "framer-motion";
-
-import { Navbar } from "@/components/Navbar";
+import Navbar from "@/components/Navbar";
+import { AgentsSection } from "@/components/landing/AgentsSection";
+import { ArchitectureSection } from "@/components/landing/ArchitectureSection";
 import { FeatureGrid } from "@/components/landing/FeatureGrid";
+import { FooterSection } from "@/components/landing/FooterSection";
 import { HeroSection } from "@/components/landing/HeroSection";
+import { PipelineSection } from "@/components/landing/PipelineSection";
 import { ScenarioStrip } from "@/components/landing/ScenarioStrip";
-
-const fade = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.2 },
-  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
-};
+import { SimulationSection } from "@/components/landing/SimulationSection";
 
 export default function IndexPage() {
   return (
@@ -18,13 +14,14 @@ export default function IndexPage() {
       <Navbar />
       <main>
         <HeroSection />
-        <motion.div {...fade}>
-          <FeatureGrid />
-        </motion.div>
-        <motion.div {...fade}>
-          <ScenarioStrip />
-        </motion.div>
+        <FeatureGrid />
+        <ScenarioStrip />
+        <PipelineSection />
+        <AgentsSection />
+        <ArchitectureSection />
+        <SimulationSection />
       </main>
+      <FooterSection />
     </div>
   );
 }
