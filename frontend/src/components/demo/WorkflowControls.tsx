@@ -90,6 +90,31 @@ export function WorkflowControls({
         </label>
 
         <div className="grid gap-4">
+          <div className="grid grid-cols-2 gap-4 rounded-[24px] border border-white/8 bg-black/20 p-5">
+            <label className="grid gap-2 text-sm text-white/74">
+              Branches to explore
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={maxBranches}
+                onChange={(event) => onMaxBranchesChange(Math.min(12, Math.max(1, Number(event.target.value) || 1)))}
+                className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#8bffc5]/35"
+              />
+            </label>
+            <label className="grid gap-2 text-sm text-white/74">
+              Steps per branch
+              <input
+                type="number"
+                min={1}
+                max={12}
+                value={maxSteps}
+                onChange={(event) => onMaxStepsChange(Math.min(12, Math.max(1, Number(event.target.value) || 1)))}
+                className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#8bffc5]/35"
+              />
+            </label>
+          </div>
+
           <div className="rounded-[24px] border border-white/8 bg-white/5 p-5">
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/42">What happens next</div>
             <ul className="mt-4 space-y-3 text-sm leading-7 text-white/62">
@@ -132,29 +157,8 @@ export function WorkflowControls({
                 </select>
               </label>
 
-              <div className="grid grid-cols-2 gap-4">
-                <label className="grid gap-2 text-sm text-white/74">
-                  Branches
-                  <input
-                    type="number"
-                    min={1}
-                    max={6}
-                    value={maxBranches}
-                    onChange={(event) => onMaxBranchesChange(Number(event.target.value) || 1)}
-                    className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#8bffc5]/35"
-                  />
-                </label>
-                <label className="grid gap-2 text-sm text-white/74">
-                  Steps
-                  <input
-                    type="number"
-                    min={1}
-                    max={8}
-                    value={maxSteps}
-                    onChange={(event) => onMaxStepsChange(Number(event.target.value) || 1)}
-                    className="rounded-[20px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none transition-colors focus:border-[#8bffc5]/35"
-                  />
-                </label>
+              <div className="rounded-[20px] border border-white/8 bg-white/[0.03] px-4 py-3 text-sm leading-6 text-white/58">
+                Branch count and step depth are controlled above so they stay visible during setup.
               </div>
             </div>
           )}

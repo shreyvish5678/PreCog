@@ -95,7 +95,10 @@ Or use the helper:
 ```bash
 ./run.sh ultra-deep
 ./run.sh ultra-deep "Replace this with any prompt you want."
+./run.sh ultra-deep --max-branches 6 --max-steps 5 "Replace this with any prompt you want."
 ```
+
+The demo UI also exposes `Branches to explore` and `Steps per branch` directly on the main setup screen, so depth is configurable in both the browser and CLI.
 
 ## RocketRide Setup And Use
 

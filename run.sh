@@ -166,17 +166,46 @@ run_backend_only() {
 run_ultra_deep() {
   load_env
   ensure_python
-  local prompt
-  if [[ $# -gt 0 ]]; then
-    prompt="$*"
-  else
+  local prompt=""
+  local root_path="persons"
+  local relationship="peer"
+  local max_branches="${ULTRA_DEEP_BRANCHES:-4}"
+  local max_steps="${ULTRA_DEEP_STEPS:-4}"
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --max-branches)
+        max_branches="$2"
+        shift 2
+        ;;
+      --max-steps)
+        max_steps="$2"
+        shift 2
+        ;;
+      --root-path)
+        root_path="$2"
+        shift 2
+        ;;
+      --relationship)
+        relationship="$2"
+        shift 2
+        ;;
+      *)
+        prompt="${prompt:+$prompt }$1"
+        shift
+        ;;
+    esac
+  done
+
+  if [[ -z "$prompt" ]]; then
     prompt="We have 36 hours to decide who should lead an AI college application coach launch, who should own user research with students and counselors, who should own narrative and outreach, and who should stay tightly scoped to implementation support if useful. Simulate multiple futures, include burnout risk, indecision, ego clashes, weak interviews, distribution failure, and overbuilding. Rank everyone, recommend the best collaboration structure, and reverse-engineer the winning execution playbook with checkpoints, fallback moves, and the first 12 hours broken down concretely."
   fi
+
   python -m backend.cli orchestrate \
-    --root-path persons \
-    --relationship peer \
-    --max-branches 4 \
-    --max-steps 4 \
+    --root-path "$root_path" \
+    --relationship "$relationship" \
+    --max-branches "$max_branches" \
+    --max-steps "$max_steps" \
     --task "$prompt"
 }
 
@@ -191,6 +220,7 @@ Commands:
   stop-rocketride Stop the local RocketRide server started by this script
   build          Build the frontend bundle
   ultra-deep     Run the dossier workflow against persons/ with a deep prompt
+                 Optional flags: --max-branches N --max-steps N --root-path PATH --relationship TYPE
   help           Show this help message
 EOF
 }
