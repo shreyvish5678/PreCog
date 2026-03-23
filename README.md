@@ -1,190 +1,144 @@
 # PreCog
 
-PreCog is a dossier-native and corpus-native replica orchestrator.
+PreCog is a local-first decision product for choosing who should lead, who should support, and what execution path is most likely to work before a team commits to the wrong plan.
 
-It now includes:
+The shipped product includes:
 
-- a FastAPI backend for corpus compilation, dossier compilation, ranking, orchestration, simulation, and evaluation
-- a React + Vite frontend with a landing page and live demo flow
-- Hermes-on-Codex as the main agentic planning backend
-- Gemini as the default backend reasoning provider
-- an optional RocketRide adapter on the chat-log ingestion path only
+- a FastAPI backend for dossier compilation, ranking, orchestration, simulation, and evaluation
+- a React frontend that presents the workflow like a customer product instead of a developer console
+- Hermes-on-Codex for agentic branch planning
+- Gemini for the default backend reasoning layer
+- RocketRide on the chat-log ingestion path only, for extracting people context from corpora before agents are compiled
+
+This public repo is code-only. Private dossiers, chat logs, and local runtime artifacts are intentionally not committed.
 
 ## Repo Layout
 
-- `backend/`: API, compiler, runtime, orchestrator, providers
-- `frontend/`: landing page and demo UI
+- `backend/`: APIs, compiler, runtime, orchestrator, providers
+- `frontend/`: landing page and customer-facing orchestration UI
+- `rocketride/`: committed RocketRide pipeline assets used on the corpus path
 - `tests/`: focused regression and system tests
+- `run.sh`: one-command local startup and deep-run helper
 
-This public repo is code-only. Local chat logs, dossier data, sample corpora, and reference clones are intentionally not committed.
+## Local Setup
 
-## Install
+1. Copy [`.env.example`](/Users/shreyvishen/ProCog/code/.env.example) to `.env`.
+2. Fill in `GEMINI_API_KEY`.
+3. Keep your private `persons/` directory local at the repo root.
 
-### Python
+The app expects variables like:
 
 ```bash
-cd /Users/shreyvishen/ProCog/code
-python3 -m pip install -e .
+GEMINI_API_KEY=your-gemini-key
+GEMINI_MODEL=gemini-3-flash-preview
+ROCKETRIDE_URI=http://127.0.0.1:5565
+ROCKETRIDE_APIKEY=local-dev-key
+ROCKETRIDE_APIKEY_GEMINI=your-gemini-key
+ROCKETRIDE_PIPELINE_PATH=rocketride/people_context.pipe
 ```
 
-### Frontend
+## Fastest Way To Run
+
+From the repo root:
 
 ```bash
-cd /Users/shreyvishen/ProCog/code/frontend
-npm install
+chmod +x run.sh
+./run.sh app
 ```
 
-## Environment
+That command:
 
-Gemini powers the default backend reflection/runtime path:
+1. loads your local env
+2. installs Python dependencies into `.venv`
+3. builds the frontend
+4. starts a local RocketRide server on `5565`
+5. starts the FastAPI app on `8000`
 
-```bash
-export GEMINI_API_KEY="your-gemini-key"
-export GEMINI_MODEL="gemini-3-flash-preview"
-```
+Then open:
 
-Hermes is used for the live agentic planning path when available. RocketRide is optional and only needed if you want chat-log enrichment during corpus compilation.
+- [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+- [http://127.0.0.1:8000/demo](http://127.0.0.1:8000/demo)
 
-```bash
-export ROCKETRIDE_URI="https://your-engine.example.com"
-export ROCKETRIDE_APIKEY="your-api-key"
-```
+The demo UI updates by workflow stage and then reveals the selected team structure, branch outcomes, and final playbook. It does not surface raw backend logs or internal artifact dumps in the customer flow.
 
-## Run
+## Dossier Workflow With `persons/`
 
-### Backend
+The dossier path is the main product path.
 
-```bash
-cd /Users/shreyvishen/ProCog/code
-python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-### Frontend Dev
+Compile the local dossiers:
 
 ```bash
-cd /Users/shreyvishen/ProCog/code/frontend
-npm run dev
-```
-
-The frontend dev server proxies `/api` to `http://127.0.0.1:8000`.
-
-### Frontend Build
-
-```bash
-cd /Users/shreyvishen/ProCog/code/frontend
-npm run build
-```
-
-After a build, the backend serves the frontend at:
-
-- `http://127.0.0.1:8000/`
-- `http://127.0.0.1:8000/demo`
-
-## Main Workflows
-
-### Dossier Workflow With `persons/`
-
-The checked-in repo does not include your private `persons/` directory. Add your own local dossier folder at runtime.
-
-Compile dossier agents:
-
-```bash
-cd /Users/shreyvishen/ProCog/code
 python3 -m backend.cli compile-dossiers --root-path persons
 ```
 
-Rank all dossier candidates for a task:
+Rank everyone for a scenario:
 
 ```bash
 python3 -m backend.cli rank-task \
   --root-path persons \
-  --task "We need to build a websocket loop, stabilize a demo, and line up same-day outreach in 8 hours."
+  --task "We need to launch an AI college application coach in 36 hours, line up outreach to students and counselors, and keep the first release narrow enough to actually ship. Rank who should lead, who should support, and what the safest collaboration split is if someone burns out or loses focus."
 ```
 
-Run the full orchestration:
+Run a deep orchestration:
 
 ```bash
 python3 -m backend.cli orchestrate \
   --root-path persons \
   --relationship peer \
-  --max-branches 3 \
-  --max-steps 3 \
-  --task "We have one day to decide who among Shrey, Navilan, Amrith, and Nilesh should lead a websocket-driven product sprint, who should handle narrative and outreach, who should stay scoped to support, and what branch-level risks could derail us. Simulate multiple futures, include burnout risk, pressure failure modes, collaboration fragility, fallback if the lead stalls, and produce the final role split plus a concrete execution playbook that survives the highest-probability failure branches."
+  --max-branches 4 \
+  --max-steps 4 \
+  --task "We have 36 hours to decide who among Shrey, Navilan, Amrith, and Nilesh should lead an AI college application coach launch, who should own user research with students and counselors, who should carry narrative and outreach, and who should stay tightly scoped to implementation support if useful. Simulate multiple futures, include burnout risk, indecision, ego clashes, weak interviews, distribution failure, and overbuilding. Produce the final role split, collaboration structure, and the execution playbook that survives the highest-probability failure branches."
 ```
 
-### UI Workflow
+Or use the helper:
 
 ```bash
-cd /Users/shreyvishen/ProCog/code/frontend
-npm run build
-
-cd /Users/shreyvishen/ProCog/code
-python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
+./run.sh ultra-deep
+./run.sh ultra-deep "Replace this with any prompt you want."
 ```
 
-Then open `http://127.0.0.1:8000/demo`.
+## RocketRide Setup And Use
 
-### Legacy Corpus Workflow
+RocketRide is intentionally scoped to one job in this product:
 
-Register a corpus:
+- read chat logs
+- build grounded people context
+- feed that context into the normal replica compiler
+
+It does not replace the main orchestration runtime.
+
+The committed pipeline is [people_context.pipe](/Users/shreyvishen/ProCog/code/rocketride/people_context.pipe). It uses:
+
+- `webhook`
+- `question`
+- `llm_gemini`
+- `response`
+
+Start only RocketRide if you want to inspect that path separately:
 
 ```bash
-cd /Users/shreyvishen/ProCog/code
+./run.sh rocketride
+```
+
+Stop it:
+
+```bash
+./run.sh stop-rocketride
+```
+
+Register a chat corpus:
+
+```bash
 python3 -m backend.cli register-corpus --name sample --root-path /absolute/path/to/chat_logs
 ```
 
-Compile it normally:
-
-```bash
-python3 -m backend.cli compile --corpus-id <corpus_id>
-```
-
-### RocketRide On The Chat-Log Path
-
-RocketRide is wired only into chat-log ingestion and person-context extraction. It does not replace the runtime or orchestrator.
-
-The flow is:
-
-1. PreCog ingests raw chat logs into normalized messages.
-2. PreCog optionally sends the corpus payload to RocketRide.
-3. RocketRide returns structured people context.
-4. PreCog merges that context into replica compilation and deploys the resulting agents through the normal runtime.
-
-Compile a corpus with RocketRide:
+Compile that corpus with RocketRide enrichment:
 
 ```bash
 python3 -m backend.cli compile \
   --corpus-id <corpus_id> \
   --use-rocketride \
-  --rocket-pipeline-path /absolute/path/to/people_context.pipe
-```
-
-Or reuse an existing RocketRide task:
-
-```bash
-python3 -m backend.cli compile \
-  --corpus-id <corpus_id> \
-  --use-rocketride \
-  --rocket-token <existing_task_token>
-```
-
-Expected RocketRide output shape:
-
-```json
-{
-  "people": [
-    {
-      "display_name": "Alice",
-      "person_id": "alice",
-      "summary": "Alice is the execution-heavy technical lead who cuts scope and pushes the smallest viable loop.",
-      "strengths": ["technical execution", "scope cutting", "debugging under pressure"],
-      "risks": ["can get tunnel vision under urgency"],
-      "relationships": ["Bob is best used as a quick reviewer and sounding board."],
-      "deployment_recommendation": "Deploy Alice as the primary builder agent.",
-      "confidence": 0.82
-    }
-  ]
-}
+  --rocket-pipeline-path rocketride/people_context.pipe
 ```
 
 RocketRide artifacts are stored in the corpus directory as:
@@ -192,12 +146,26 @@ RocketRide artifacts are stored in the corpus directory as:
 - `rocketride_payload.json`
 - `rocketride_context.json`
 
-## Useful Commands
+## Manual Commands
+
+Backend only:
 
 ```bash
-python3 -m backend.cli respond --person-id Ava --prompt "How would you handle the deadline?"
-python3 -m backend.cli simulate --person-id Ava --task "Build the first runtime API under time pressure."
-python3 -m backend.cli evaluate --person-id Ava
+./run.sh backend
+```
+
+Frontend build only:
+
+```bash
+./run.sh build
+```
+
+If you want classic dev mode for the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
 ## Stored Artifacts
@@ -219,7 +187,7 @@ Branch workspaces include:
 
 ## Verification
 
-Recent high-signal verification commands:
+High-signal verification commands:
 
 ```bash
 python3 -m compileall backend tests
@@ -231,5 +199,6 @@ python3 -m unittest tests.test_replica_system.ReplicaSystemTest.test_dossier_orc
 ## Notes
 
 - Hermes is preferred over Claude in the live planning path here.
-- The conscious runtime does not see raw hidden dossier fields or held-out evaluator artifacts.
-- RocketRide is optional and deliberately scoped to corpus enrichment only.
+- Gemini powers the default reasoning path.
+- RocketRide is optional and intentionally limited to corpus enrichment.
+- Private data like `persons/`, chat logs, and `.replica_data/` stays local and is ignored by git.

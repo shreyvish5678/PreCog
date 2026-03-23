@@ -12,13 +12,18 @@ export function OutcomeHero({ report }: OutcomeHeroProps) {
     return (
       <Panel className="rounded-[28px]">
         <div className="rounded-[22px] border border-dashed border-white/12 px-5 py-8 text-sm leading-7 text-white/48">
-          No orchestration report yet. Run the workflow to populate the ranking, role split, playbook, and branch explorer.
+          Future search is about to begin. As soon as the simulation finishes, this screen will show the winning owner, support
+          structure, and the clearest path forward.
         </div>
       </Panel>
     );
   }
 
   const lead = report.ranking.find((item) => item.person_id === report.selected_person_id);
+  const supportNames = report.collaboration_plan
+    .slice(1, 3)
+    .map((item) => item.display_name)
+    .filter(Boolean);
 
   return (
     <Panel className="rounded-[30px] overflow-hidden">
@@ -26,8 +31,8 @@ export function OutcomeHero({ report }: OutcomeHeroProps) {
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <Badge tone="good">{lead?.display_name ?? report.selected_person_id}</Badge>
-            <Badge>{report.selected_strategy}</Badge>
-            <Badge>orch {report.orchestration_id}</Badge>
+            <Badge>{report.selected_strategy.replaceAll("_", " ")}</Badge>
+            <Badge>{report.branch_results.length} branch{report.branch_results.length === 1 ? "" : "es"} explored</Badge>
           </div>
           <div className="space-y-3">
             <h2 className="text-3xl font-semibold text-white">The current best lead is {lead?.display_name ?? report.selected_person_id}.</h2>
@@ -37,24 +42,19 @@ export function OutcomeHero({ report }: OutcomeHeroProps) {
 
         <div className="grid gap-3">
           <div className="rounded-[20px] border border-white/8 bg-white/5 p-4">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-white/42">Available backends</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {report.available_backends.map((backend) => (
-                <Badge key={backend} tone={backend === "hermes" ? "good" : "default"}>
-                  {backend}
-                </Badge>
-              ))}
-            </div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-white/42">Recommendation strength</div>
+            <div className="mt-2 text-3xl font-semibold text-white">{Math.round((lead?.total_score ?? 0) * 100)}%</div>
+            <p className="mt-2 text-sm leading-6 text-white/58">
+              Best overall fit once execution speed, collaboration risk, and pressure behavior are weighted together.
+            </p>
           </div>
           <div className="rounded-[20px] border border-white/8 bg-white/5 p-4">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-white/42">Fallback notes</div>
-            <div className="mt-2 space-y-2 text-sm leading-6 text-white/56">
-              {report.backend_fallback_notes.length ? (
-                report.backend_fallback_notes.map((note) => <p key={note}>{note}</p>)
-              ) : (
-                <p>No fallbacks were needed for this run.</p>
-              )}
-            </div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-white/42">Suggested support</div>
+            <p className="mt-2 text-sm leading-6 text-white/56">
+              {supportNames.length
+                ? `Keep ${supportNames.join(" and ")} close to the lead for translation, follow-through, or scope control.`
+                : "No supporting lineup was needed for this run."}
+            </p>
           </div>
         </div>
       </div>

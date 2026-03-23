@@ -11,6 +11,8 @@ type StatusRailProps = {
 };
 
 export function StatusRail({ isRunning, timeline, backends, error }: StatusRailProps) {
+  const availableCount = backends?.filter((backend) => backend.available).length ?? 0;
+
   return (
     <div className="grid gap-4">
       <Panel className="space-y-4 rounded-[26px]">
@@ -35,33 +37,31 @@ export function StatusRail({ isRunning, timeline, backends, error }: StatusRailP
             ))
           ) : (
             <div className="rounded-[20px] border border-dashed border-white/12 px-4 py-5 text-sm leading-6 text-white/48">
-              Run the workflow to capture backend checks, dossier compilation, ranking, and branch selection.
+              Run the scenario to load profiles, compare people, and assemble a recommended plan.
             </div>
           )}
         </div>
       </Panel>
 
       <Panel className="space-y-4 rounded-[26px]">
-        <div className="text-[11px] uppercase tracking-[0.22em] text-white/42">Backend stack</div>
-        <div className="space-y-3">
-          {backends?.length ? (
-            backends.map((backend) => (
-              <div key={backend.backend} className="rounded-[18px] border border-white/8 bg-white/5 p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={backend.available ? "good" : "warn"}>{backend.backend}</Badge>
-                  <Badge>{backend.available ? "available" : "missing"}</Badge>
-                  {backend.used_in_run && <Badge tone="good">used</Badge>}
-                  {!backend.used_in_run && backend.attempted_in_run && <Badge tone="warn">attempted</Badge>}
+        <div className="text-[11px] uppercase tracking-[0.22em] text-white/42">System readiness</div>
+        {backends?.length ? (
+          <div className="rounded-[18px] border border-white/8 bg-white/5 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold text-white">Local AI stack is prepared</div>
+                <div className="mt-2 text-sm leading-6 text-white/56">
+                  The reasoning, ranking, and branch simulation layers are ready to run privately on this machine.
                 </div>
-                <div className="mt-2 text-sm leading-6 text-white/56">{backend.notes.join(" ")}</div>
               </div>
-            ))
-          ) : (
-            <div className="rounded-[18px] border border-dashed border-white/12 px-4 py-5 text-sm text-white/48">
-              No backend status yet.
+              <Badge tone="good">{availableCount} ready</Badge>
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="rounded-[18px] border border-dashed border-white/12 px-4 py-5 text-sm text-white/48">
+            Prepare the AI stack before running a scenario.
+          </div>
+        )}
       </Panel>
 
       {error && (

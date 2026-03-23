@@ -5,14 +5,23 @@ import { OutcomeHero } from "@/components/demo/OutcomeHero";
 
 type BranchesStepProps = {
   report: OrchestrationReport | null;
+  isRunning: boolean;
+  phase: "idle" | "preparing" | "compiling" | "ranking" | "branching" | "complete";
+  maxBranches: number;
+  maxSteps: number;
   onNext: () => void;
 };
 
-export function BranchesStep({ report, onNext }: BranchesStepProps) {
+export function BranchesStep({ report, isRunning, phase, maxBranches, maxSteps, onNext }: BranchesStepProps) {
   return (
     <div className="space-y-6">
       <OutcomeHero report={report} />
-      <BranchExplorer items={report?.branch_results ?? []} />
+      <BranchExplorer
+        items={report?.branch_results ?? []}
+        isRunning={isRunning && phase === "branching"}
+        maxBranches={maxBranches}
+        maxSteps={maxSteps}
+      />
       {report && (
         <button
           type="button"

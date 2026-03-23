@@ -139,6 +139,7 @@ class RocketRideCorpusAdapter:
         auth: str,
     ) -> dict[str, Any]:
         assert RocketRideClient is not None
+        prompt_text = self._build_prompt_text(payload)
         async with RocketRideClient(uri=uri, auth=auth) as client:
             token = config.task_token
             started_here = False
@@ -162,9 +163,9 @@ class RocketRideCorpusAdapter:
             try:
                 result = await client.send(
                     token,
-                    json.dumps(payload),
+                    prompt_text,
                     objinfo={"name": payload_path.name, "filepath": str(payload_path)},
-                    mimetype="application/json",
+                    mimetype="text/plain",
                 )
             finally:
                 if started_here:
@@ -177,6 +178,14 @@ class RocketRideCorpusAdapter:
             "task_token": token,
             "result": result,
         }
+
+    def _build_prompt_text(self, payload: dict[str, Any]) -> str:
+        return (
+            "You are extracting grounded people context from a chat corpus.\n"
+            "Read the JSON payload below and return only valid JSON that matches the output_contract exactly.\n"
+            "Do not wrap the answer in prose. If you use the chat evidence, keep the summaries specific and concrete.\n\n"
+            f"{json.dumps(payload, indent=2)}"
+        )
 
     def _parse_people(self, raw_result: dict[str, Any]) -> tuple[list[RocketRidePersonContext], list[str]]:
         notes: list[str] = []

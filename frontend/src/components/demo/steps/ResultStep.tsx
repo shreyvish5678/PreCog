@@ -1,20 +1,21 @@
 import type { OrchestrationReport } from "@/types/orchestrator";
 
+import { CollaborationPlanPanel } from "@/components/demo/CollaborationPlanPanel";
+import { OutcomeHero } from "@/components/demo/OutcomeHero";
 import { PlaybookPanel } from "@/components/demo/PlaybookPanel";
-import { RawArtifactsPanel } from "@/components/demo/RawArtifactsPanel";
 
 type ResultStepProps = {
   report: OrchestrationReport | null;
-  payload: unknown;
   onRestart: () => void;
 };
 
-export function ResultStep({ report, payload, onRestart }: ResultStepProps) {
+export function ResultStep({ report, onRestart }: ResultStepProps) {
   return (
     <div className="space-y-6">
+      <OutcomeHero report={report} />
       <div className="grid gap-6 xl:grid-cols-[0.56fr_0.44fr]">
         <PlaybookPanel playbook={report?.execution_playbook ?? null} />
-        <RawArtifactsPanel payload={payload} />
+        <CollaborationPlanPanel items={report?.collaboration_plan ?? []} />
       </div>
 
       {report && (

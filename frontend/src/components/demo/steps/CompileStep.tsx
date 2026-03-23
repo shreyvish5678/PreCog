@@ -20,19 +20,23 @@ export function CompileStep({ isRunning, timeline, backends, compiled, error, on
 
       <Panel className="rounded-[28px]">
         <div className="mb-5">
-          <div className="text-[11px] uppercase tracking-[0.22em] text-white/42">Compile output</div>
-          <h3 className="mt-2 text-2xl font-semibold text-white">Replica packages and workspace bootstrap files</h3>
+          <div className="text-[11px] uppercase tracking-[0.22em] text-white/42">Profiles ready</div>
+          <h3 className="mt-2 text-2xl font-semibold text-white">Your people context has been turned into live profiles</h3>
         </div>
 
         {compiled ? (
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
               <Badge tone="good">{compiled.root_path}</Badge>
-              <Badge>{compiled.compiled_person_ids.length} compiled</Badge>
+              <Badge>{compiled.compiled_person_ids.length} people loaded</Badge>
             </div>
 
             <div className="rounded-[22px] border border-white/8 bg-white/5 p-5">
-              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/42">Compiled person ids</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/42">What was prepared</div>
+              <p className="mt-3 text-sm leading-7 text-white/60">
+                Each person now has a compiled identity, memory, current state, collaboration profile, and execution posture ready
+                for ranking and scenario search.
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {compiled.compiled_person_ids.map((person) => (
                   <Badge key={person}>{person}</Badge>
@@ -45,13 +49,12 @@ export function CompileStep({ isRunning, timeline, backends, compiled, error, on
                 <div key={person} className="rounded-[22px] border border-white/8 bg-white/5 p-5">
                   <div className="mb-3 flex flex-wrap gap-2">
                     <Badge tone="good">{person}</Badge>
-                    <Badge>{files.length} files</Badge>
+                    <Badge>{files.length} layers ready</Badge>
                   </div>
-                  <ul className="space-y-2 text-sm leading-6 text-white/62">
-                    {files.map((file) => (
-                      <li key={`${person}-${file}`}>• {file}</li>
-                    ))}
-                  </ul>
+                  <p className="text-sm leading-7 text-white/60">
+                    Identity, memory, current state, first-person operating context, and sandbox instructions are ready for this
+                    person.
+                  </p>
                 </div>
               ))}
             </div>

@@ -22,7 +22,7 @@ export function AnalysisStep({ analyses, collaborationPlan, onNext }: AnalysisSt
           onClick={onNext}
           className="rounded-full bg-gradient-to-r from-[#ff7a45] to-[#ffd66b] px-5 py-3 text-sm font-semibold text-slate-950 transition-transform hover:-translate-y-0.5"
         >
-          Continue to branch search
+          Continue to future search
         </button>
       )}
     </div>

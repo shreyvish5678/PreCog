@@ -13,15 +13,23 @@ import { useEffect, useState } from "react";
 type DemoStep = "input" | "compile" | "rank" | "analysis" | "branches" | "result";
 
 const stepLabels: Array<{ id: DemoStep; label: string }> = [
-  { id: "input", label: "Input" },
-  { id: "compile", label: "Compile" },
-  { id: "rank", label: "Rank" },
-  { id: "analysis", label: "Analysis" },
-  { id: "branches", label: "Branches" },
-  { id: "result", label: "Result" },
+  { id: "input", label: "Scenario" },
+  { id: "compile", label: "Profiles" },
+  { id: "rank", label: "Ranking" },
+  { id: "analysis", label: "Team Plan" },
+  { id: "branches", label: "Futures" },
+  { id: "result", label: "Playbook" },
 ];
 
 const defaultPreset = workflowPresets[0];
+const stepOrder: Record<DemoStep, number> = {
+  input: 0,
+  compile: 1,
+  rank: 2,
+  analysis: 3,
+  branches: 4,
+  result: 5,
+};
 
 export default function DemoPage() {
   const workflow = useWorkflow();
@@ -31,12 +39,6 @@ export default function DemoPage() {
   const [relationship, setRelationship] = useState("peer");
   const [maxBranches, setMaxBranches] = useState(defaultPreset.maxBranches);
   const [maxSteps, setMaxSteps] = useState(defaultPreset.maxSteps);
-
-  useEffect(() => {
-    if (workflow.compiled && step === "input") {
-      setStep("compile");
-    }
-  }, [workflow.compiled, step]);
 
   const unlockedSteps = new Set<DemoStep>(["input"]);
   if (workflow.compiled) {
@@ -54,6 +56,31 @@ export default function DemoPage() {
   if (workflow.orchestration?.execution_playbook) {
     unlockedSteps.add("result");
   }
+
+  const latestStep: DemoStep =
+    workflow.phase === "branching"
+      ? "branches"
+      : workflow.phase === "ranking"
+        ? "rank"
+        : workflow.phase === "compiling"
+          ? "compile"
+          : workflow.orchestration?.execution_playbook
+            ? "result"
+            : workflow.orchestration?.branch_results?.length
+              ? "branches"
+              : workflow.orchestration?.candidate_analyses?.length || workflow.orchestration?.collaboration_plan?.length
+                ? "analysis"
+                : workflow.ranking
+                  ? "rank"
+                  : workflow.compiled
+                    ? "compile"
+                    : "input";
+
+  useEffect(() => {
+    if (stepOrder[latestStep] > stepOrder[step]) {
+      setStep(latestStep);
+    }
+  }, [latestStep, step]);
 
   const currentIndex = stepLabels.findIndex((item) => item.id === step);
 
@@ -120,6 +147,7 @@ export default function DemoPage() {
                     onRun={runWorkflow}
                     onEnsure={workflow.ensureBackends}
                     presets={workflowPresets}
+                    phase={workflow.phase}
                   />
                 )}
 
@@ -144,10 +172,19 @@ export default function DemoPage() {
                   />
                 )}
 
-                {step === "branches" && <BranchesStep report={workflow.orchestration} onNext={() => setStep("result")} />}
+                {step === "branches" && (
+                  <BranchesStep
+                    report={workflow.orchestration}
+                    isRunning={workflow.isRunning}
+                    phase={workflow.phase}
+                    maxBranches={maxBranches}
+                    maxSteps={maxSteps}
+                    onNext={() => setStep("result")}
+                  />
+                )}
 
                 {step === "result" && (
-                  <ResultStep report={workflow.orchestration} payload={workflow.rawCache} onRestart={restartWorkflow} />
+                  <ResultStep report={workflow.orchestration} onRestart={restartWorkflow} />
                 )}
               </motion.div>
             </AnimatePresence>

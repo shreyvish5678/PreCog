@@ -9,11 +9,11 @@ export type WorkflowPreset = {
 export const teamRankingPrompt =
   "based on this who would u suggest this task too rank, how would you do collorbation if needed. (you dont need to use all 4 but if it works uc an use all 4)";
 
-export const websocketSprintPrompt =
-  "We need to build a websocket loop, stabilize a demo, and line up same-day outreach in 8 hours. Rank who should own it, who should support, and what the safest collaboration split is if someone burns out.";
+export const consumerLaunchPrompt =
+  "We need to launch an AI college application coach in 36 hours, line up outreach to students and counselors, and keep the first release narrow enough to actually ship. Rank who should lead, who should support, and what the safest collaboration split is if someone burns out or loses focus.";
 
 export const ultraDeepPrompt =
-  "We have one day to decide who among Shrey, Navilan, Amrith, and Nilesh should lead a websocket-driven product sprint, who should handle narrative and outreach, who should stay scoped to support, and what branch-level risks could derail us. Simulate multiple futures, include burnout risk, pressure failure modes, collaboration fragility, fallback if the lead stalls, and produce the final role split plus a concrete execution playbook that survives the highest-probability failure branches.";
+  "We have 36 hours to decide who among Shrey, Navilan, Amrith, and Nilesh should lead an AI college application coach launch, who should own user research with students and counselors, who should carry narrative and outreach, and who should stay tightly scoped to implementation support if useful. Simulate multiple futures, include burnout risk, indecision, ego clashes, weak interviews, distribution failure, and overbuilding. Produce the final role split, collaboration structure, and the execution playbook that survives the highest-probability failure branches.";
 
 export const workflowPresets: WorkflowPreset[] = [
   {
@@ -24,11 +24,11 @@ export const workflowPresets: WorkflowPreset[] = [
     note: "Fastest live pass for judge demos and role ranking.",
   },
   {
-    label: "Websocket sprint",
-    value: websocketSprintPrompt,
+    label: "Launch plan",
+    value: consumerLaunchPrompt,
     maxBranches: 2,
     maxSteps: 2,
-    note: "Balanced depth for product plus outreach scenarios.",
+    note: "Balanced depth for product, research, and outreach scenarios.",
   },
   {
     label: "Ultra deep",

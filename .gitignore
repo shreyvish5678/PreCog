@@ -46,3 +46,5 @@ persons/
 examples/
 extract_info.md
 third_party/
+.vendor/
+*.egg-info/

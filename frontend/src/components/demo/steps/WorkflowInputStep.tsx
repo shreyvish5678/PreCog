@@ -17,19 +17,20 @@ type WorkflowInputStepProps = {
   onRun: () => void;
   onEnsure: () => void;
   presets: WorkflowPreset[];
+  phase: "idle" | "preparing" | "compiling" | "ranking" | "branching" | "complete";
 };
 
 export function WorkflowInputStep(props: WorkflowInputStepProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <Badge tone="good">Live backend integration</Badge>
+        <Badge tone="good">Private decision engine</Badge>
         <h1 className="max-w-4xl text-4xl font-semibold text-white md:text-6xl">
-          Use the real orchestrator, but inside the reference demo flow.
+          Decide who should lead, who should support, and what path is most likely to work.
         </h1>
         <p className="max-w-3xl text-sm leading-7 text-white/62 md:text-base">
-          This step runs the actual backend: it checks the agent stack, compiles local dossiers, ranks candidates for the task,
-          branches the selected lead, and returns the final execution playbook.
+          PreCog reads your local people context, recommends who should own the work, explores several futures, and returns the
+          clearest execution plan without dumping internal logs or technical noise into the experience.
         </p>
       </div>
 
